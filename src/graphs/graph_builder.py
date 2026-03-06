@@ -1,7 +1,7 @@
 from langgraph.graph import StateGraph, START, END
 from src.states.blog_state import BlogState
 from src.nodes.blog_node import BlogNode
-
+from src.llms.groq_llm import GroqLLM
 
 class GraphBuilder:
     def __init__(self, llm):
@@ -11,10 +11,8 @@ class GraphBuilder:
     def build_topic_graph(self):
         self.blog_node_obj = BlogNode(self.llm)
 
-        self.graph.add_node(
-            "title_creation", self.blog_node_obj.title_creation)
-        self.graph.add("content_generation",
-                       self.blog_node_obj.content_generation)
+        self.graph.add_node("title_creation", self.blog_node_obj.title_creation)
+        self.graph.add_node("content_generation", self.blog_node_obj.content_generation)
 
         self.graph.add_edge(START, "title_creation")
         self.graph.add_edge("title_creation", "content_generation")
@@ -27,3 +25,9 @@ class GraphBuilder:
             self.build_topic_graph()
         
         return self.graph.compile()
+    
+
+# For Langsmith Langraph Studio Monitoring
+llm = GroqLLM().get_llm()
+graph_builder = GraphBuilder(llm)
+graph = graph_builder.build_topic_graph().compile()
